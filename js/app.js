@@ -390,14 +390,15 @@ function renderTasks() {
   
   if (subjects.length === 0) return; // Wait for subjects to load
   
-  // Filter based on archived status
+  // Filter based on archived status-added pending tasks
   const activeTasks = tasks.filter(t => !t.archived);
+  const pendingTasks = tasks.filter(t => !t.archived && t.status !== 'Done');
   const archivedTasks = tasks.filter(t => t.archived);
   
-  // Update badges
+  // Update badges-badge must only count the pending tasks
   const allTasksBadge = document.querySelector('#all-tasks-btn .badge');
   if (allTasksBadge) {
-    allTasksBadge.textContent = activeTasks.length;
+    allTasksBadge.textContent = pendingTasks.length;
   }
   const archivedBadge = document.querySelector('#archived-tasks-btn .badge');
   if (archivedBadge) {
@@ -562,7 +563,7 @@ function renderTasks() {
       : '';
 
     tasksSection.innerHTML = actionBar +
-                             renderGroup(titlePrefix + '⚠ Due soon', dueSoon, 'var(--color-text-danger)', true)
+                             renderGroup(titlePrefix + '⚠ Due soon', dueSoon, 'var(--color-text-danger)', true)+         //'+' was missing
                              renderGroup(titlePrefix + 'This week', thisWeek, 'var(--color-text-secondary)', true) +
                              renderGroup(titlePrefix + 'Completed', completed, 'var(--color-text-tertiary)') +
                              emptyState;
@@ -1063,14 +1064,6 @@ extractBtn.addEventListener('click', async () => {
 clearBtn.addEventListener('click', () => {
   pasteInput.value = '';
   store.clearExtracted();
-});
-
-addItemsBtn.addEventListener('click', () => {
-  if (store.currentPaste) {
-    store.addTasks(store.currentPaste);
-    store.clearExtracted();
-    pasteInput.value = '';
-  }
 });
 
 downloadBtn.addEventListener('click', () => {
